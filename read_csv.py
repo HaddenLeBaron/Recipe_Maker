@@ -8,20 +8,25 @@ with open("Recipe Card Generator.csv", "r") as file:
 
 response = lines.split('",')
 
-recipe_headers = response[0].split('"')[0].split(',')
-ingredients = response[0].split('"')[1].splitlines()
-directions = response[1].strip('"').splitlines()
+all_recipes = response[9:]
 
-with open("new_recipe.json", "w") as file:
+recipes_separate = []
+for i in range(len(all_recipes) // 8):
+    recipes_separate.append(all_recipes[8*i:8*(i+1)])
 
-    recipe_dict = {
-        "title": recipe_headers[11],
-        "serves": recipe_headers[12],
-        "prep time": recipe_headers[13],
-        "cook time": recipe_headers[14],
-        "ingredients": ingredients,
-        "directions": directions
+recipes_dict = {}
+for i in range(len(recipes_separate)):
+    recipe_list = recipes_separate[i]
+    recipes_dict[i] = {
+        "title": recipe_list[2],
+        "serves": recipe_list[3],
+        "prep time": recipe_list[4],
+        "cook time": recipe_list[5],
+        "ingredients": recipe_list[6].split('"')[1].splitlines(),
+        "directions": recipe_list[7].strip('"').splitlines()
     }
 
+print(recipes_dict)
 
-    json.dump(recipe_dict, file, indent=2)
+with open("new_recipe.json", "w") as file:
+    json.dump(recipes_dict, file, indent=2)
